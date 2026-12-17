@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <link rel="stylesheet" href="./custom_code/custom.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title>WebGIS Jalur Pendakian Gunung Sumbing</title>
+    
+<style>
+/* =========================================================
+   WEBGIS GUNUNG SUMBING — ubah variabel ini untuk kustomisasi
+   ========================================================= */
+:root{--forest:#173b2b;--forest-2:#24563d;--moss:#91a879;--amber:#e79a36;--river:#4aa6d8;--ink:#18231d;--muted:#647269;--glass:rgba(250,252,248,.92);--line:rgba(26,55,39,.14);--shadow:0 14px 42px rgba(13,32,22,.22);--header-title:"WebGIS Jalur Pendakian Gunung Sumbing";}
+*{box-sizing:border-box} html,body,#map{width:100%;height:100%;margin:0;padding:0} body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);overflow:hidden} #map{position:fixed;inset:0;background:#dce5d8}
+#appHeader{position:fixed;z-index:1200;top:16px;left:16px;right:16px;min-height:66px;display:flex;align-items:center;gap:13px;padding:10px 15px;background:rgba(17,42,29,.88);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:17px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#menuBtn,.iconBtn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:inherit;border-radius:11px;width:40px;height:40px;font-size:20px;cursor:pointer}#appHeader .brandMark{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#d89a42,#8d682e);font-size:20px}#appHeader h1{font-size:16px;line-height:1.2;margin:0;font-weight:750;letter-spacing:.1px}#appHeader p{margin:4px 0 0;font-size:11px;color:#d7e2d8;letter-spacing:.2px}#headerRight{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:11px;color:#e6eee7}.liveDot{width:7px;height:7px;border-radius:50%;background:#9bd28c;display:inline-block;margin-right:5px}
+#sidebar{position:fixed;z-index:1100;top:96px;bottom:18px;left:16px;width:310px;background:var(--glass);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s ease}#sidebar.closed{transform:translateX(calc(-100% - 24px))}.sideTop{padding:17px 17px 12px;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--forest-2);text-transform:uppercase}.sideTop h2{font-size:17px;margin:5px 0 3px}.sideTop p{font-size:11px;color:var(--muted);margin:0}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:10px 12px;border-bottom:1px solid var(--line)}.tab{border:0;border-radius:9px;padding:9px 4px;background:#edf1eb;color:#526257;font-size:11px;font-weight:700;cursor:pointer}.tab.active{background:var(--forest);color:#fff}.tabPanel{display:none;padding:13px 15px 20px;overflow:auto;flex:1}.tabPanel.active{display:block}.sectionTitle{font-size:11px;font-weight:800;color:var(--forest);text-transform:uppercase;letter-spacing:.8px;margin:3px 0 10px}.intro{font-size:12px;line-height:1.55;color:#46564b;margin:0 0 13px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:17px}.stat{padding:11px;background:#edf2eb;border:1px solid #e0e8dd;border-radius:12px}.stat strong{display:block;font-size:21px;color:var(--forest);line-height:1.1}.stat span{display:block;font-size:10px;color:#68766c;margin-top:4px}.featureList{display:grid;gap:6px}.featureItem{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.65);cursor:pointer;color:var(--ink);font-size:12px}.featureItem:hover{background:#eaf1e8;border-color:#b6c9b7}.featureIcon{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#e7eee4;font-size:13px}.featureItem small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.layerRow{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid #e9eee8;font-size:12px}.layerRow input{accent-color:var(--forest);width:15px;height:15px}.layerRow label{flex:1;cursor:pointer}.layerSwatch{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}.opacityWrap{padding:10px 0 14px;font-size:11px;color:var(--muted)}.opacityWrap input{width:100%;accent-color:var(--forest);margin-top:8px}.legendRow{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12px;border-bottom:1px solid #edf0eb}.legendRow img{width:26px;height:22px;object-fit:contain}.legendLine{width:28px;height:3px;border-radius:4px;background:var(--amber)}.legendRiver{background:var(--river)}.legendContour{height:1px;background:#e18734}.legendArea{width:19px;height:15px;background:rgba(229,182,54,.65);border:1px solid #232323}.hint{font-size:10px;color:#718076;line-height:1.5;margin-top:12px}
+#mapTools{position:fixed;z-index:900;right:17px;top:99px;display:grid;gap:8px}.toolCard{background:var(--glass);border:1px solid rgba(255,255,255,.75);border-radius:13px;box-shadow:0 7px 22px rgba(0,0,0,.16);backdrop-filter:blur(12px);padding:9px}.north{width:46px;height:54px;display:grid;place-items:center;text-align:center;font-size:10px;color:var(--forest);font-weight:800}.north b{font-size:26px;line-height:25px}.toolBtn{width:38px;height:38px;border:0;border-radius:9px;background:#edf2eb;color:var(--forest);font-size:17px;cursor:pointer;margin:2px}.toolBtn:hover{background:#dce8d9}#mapMeta{position:fixed;z-index:800;right:17px;bottom:17px;background:rgba(17,42,29,.84);color:#f4f7f3;padding:9px 12px;border-radius:11px;font-size:10px;line-height:1.5;box-shadow:var(--shadow);backdrop-filter:blur(10px);text-align:right;max-width:270px}#coord{font-variant-numeric:tabular-nums;color:#fff}#navHelp{position:fixed;z-index:1300;right:70px;top:100px;width:220px;display:none;background:var(--glass);padding:13px;border-radius:13px;box-shadow:var(--shadow);font-size:11px;line-height:1.6}#navHelp.show{display:block}#navHelp b{color:var(--forest)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fbfcf9;color:var(--ink)}.leaflet-popup-content-wrapper{border-radius:13px;box-shadow:var(--shadow)}.leaflet-popup-content{margin:13px 15px;min-width:190px}.featurePopup h3{margin:0 0 9px;font-size:13px;color:var(--forest)}.featurePopup table{border-collapse:collapse;width:100%;font-size:11px}.featurePopup td{padding:6px 4px;border-top:1px solid #e9eee8;vertical-align:top}.featurePopup td:first-child{font-weight:700;color:#68766c;width:42%}
+.leaflet-control-attribution{font-size:9px!important}.leaflet-control-zoom{margin-top:0!important}#map .leaflet-top.leaflet-left{top:auto;bottom:20px;left:auto;right:18px}.leaflet-control-zoom a{border-radius:8px!important;margin-bottom:4px;box-shadow:0 4px 12px #0002}.leaflet-control-layers{display:none!important}
+@media(max-width:767px){#appHeader{top:9px;left:9px;right:9px;min-height:59px;padding:8px 10px;border-radius:14px}#appHeader .brandMark{display:none}#appHeader h1{font-size:13px}#appHeader p{font-size:9px}#headerRight{display:none}#menuBtn{width:37px;height:37px}#sidebar{top:78px;left:9px;bottom:12px;width:min(88vw,330px);border-radius:15px}#mapTools{top:82px;right:9px;gap:5px}.toolCard{padding:6px}.north{width:38px;height:46px}#mapMeta{right:9px;bottom:10px;font-size:9px;max-width:215px;padding:7px 9px}#navHelp{top:83px;right:55px;width:195px}#map .leaflet-top.leaflet-left{right:9px;bottom:84px}}
+</style>
+
+</head>
+    <body>
+        <div id="map">
+        </div>
+
+<header id="appHeader">
+ <button id="menuBtn" aria-label="Buka atau tutup panel">☰</button><div class="brandMark">⌁</div>
+ <div><h1>WebGIS Jalur Pendakian Gunung Sumbing</h1><p>Kawasan Gunung Sumbing · Jawa Tengah, Indonesia</p></div>
+ <div id="headerRight"><span><i class="liveDot"></i> Peta interaktif</span></div>
+</header>
+<aside id="sidebar">
+ <div class="sideTop"><div class="eyebrow">Mountain trail explorer</div><h2>Gunung Sumbing</h2><p>Informasi spasial kawasan & jalur pendakian</p></div>
+ <nav class="tabs"><button class="tab active" data-tab="info">Info Jalur</button><button class="tab" data-tab="layers">Layer</button><button class="tab" data-tab="legend">Legenda</button></nav>
+ <section class="tabPanel active" id="panel-info">
+  <div class="sectionTitle">Sekilas kawasan</div><p class="intro">Jelajahi sebaran basecamp, pos pendakian, jalur, puncak, kontur, dan aliran sungai Gunung Sumbing. Pilih fitur untuk memusatkan peta dan melihat atributnya.</p>
+  <div class="stats"><div class="stat"><strong id="statBase">9</strong><span>Basecamp</span></div><div class="stat"><strong id="statPos">22</strong><span>Pos pendakian</span></div><div class="stat"><strong id="statPeak">4</strong><span>Titik puncak</span></div><div class="stat"><strong id="statRoute">9</strong><span>Jalur terdata</span></div></div>
+  <div class="sectionTitle">Daftar basecamp</div><div class="featureList" id="baseList"></div>
+  <div class="sectionTitle" style="margin-top:17px">Daftar puncak</div><div class="featureList" id="peakList"></div>
+  <div class="sectionTitle" style="margin-top:17px">Jalur pendakian</div><div class="featureList" id="routeList"></div>
+  <p class="hint">Jumlah fitur dihitung dari layer yang tersedia. Panjang jalur dan estimasi waktu tidak ditampilkan karena atribut tersebut tidak tersedia pada data ekspor.</p>
+ </section>
+ <section class="tabPanel" id="panel-layers"><div class="sectionTitle">Tampilkan / sembunyikan layer</div><div id="layerControls"></div><div class="opacityWrap"><label for="areaOpacity">Transparansi Area Gunung Sumbing <b id="opacityValue">65%</b></label><input id="areaOpacity" type="range" min="0" max="100" value="65"></div><div class="sectionTitle" style="margin-top:12px">Pilih basemap</div><div id="baseControls"></div></section>
+ <section class="tabPanel" id="panel-legend"><div class="sectionTitle">Legenda peta</div>
+  <div class="legendRow"><img src="legend/Puncak_7.png"><span>Puncak gunung</span></div><div class="legendRow"><img src="legend/posPendakian_5.png"><span>Pos pendakian</span></div><div class="legendRow"><img src="legend/Basecamp_4.png"><span>Basecamp</span></div><div class="legendRow"><img src="legend/JalurPendakian_3.png"><span>Jalur pendakian</span></div><div class="legendRow"><span class="legendLine legendRiver"></span><span>Aliran sungai</span></div><div class="legendRow"><span class="legendLine legendContour"></span><span>Kontur</span></div><div class="legendRow"><span class="legendArea"></span><span>Area Gunung Sumbing</span></div>
+  <p class="hint">Simbol titik diambil dari berkas legenda hasil ekspor QGIS. Warna garis dan poligon mengikuti style layer asli proyek.</p>
+ </section>
+</aside>
+<div id="mapTools"><div class="toolCard north"><span>N</span><b>↑</b></div><div class="toolCard"><button class="toolBtn" id="resetView" title="Kembali ke tampilan awal">⌂</button><button class="toolBtn" id="helpBtn" title="Bantuan navigasi">ⓘ</button></div></div>
+<div id="navHelp"><b>Navigasi peta</b><br>Geser: klik-tahan lalu tarik peta.<br>Zoom: scroll mouse atau tombol +/−.<br>Sentuh: cubit dua jari untuk zoom, geser satu jari untuk berpindah.<br>Klik fitur untuk melihat detail atribut.</div>
+<div id="mapMeta"><div id="coord">Koordinat: arahkan kursor ke peta</div><div>Proyeksi proyek: EPSG:32749</div><div>Sumber: data spasial proyek QGIS · Basemap pilihan pengguna</div></div>
+
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/multi-style-layer.js"></script>
+        <script src="js/leaflet-svg-shape-markers.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="data/AreaGunungSumbing_1.js"></script>
+        <script src="data/Kontur_2.js"></script>
+        <script src="data/JalurPendakian_3.js"></script>
+        <script src="data/Basecamp_4.js"></script>
+        <script src="data/posPendakian_5.js"></script>
+        <script src="data/AliranSungai_6.js"></script>
+        <script src="data/Puncak_7.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+
+            if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+              highlightLayer.setStyle({
+                color: 'rgba(255, 255, 0, 1.00)',
+              });
+            } else {
+              highlightLayer.setStyle({
+                fillColor: 'rgba(255, 255, 0, 1.00)',
+                fillOpacity: 1
+              });
+            }
+        }
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-7.42306149806908,109.98529173955978],[-7.304084027512806,110.16466965014942]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleSatellite_0');
+        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
+        var layer_GoogleSatellite_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleSatellite_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_GoogleSatellite_0;
+        map.addLayer(layer_GoogleSatellite_0);
+        function pop_AreaGunungSumbing_1(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_AreaGunungSumbing_1_0() {
+            return {
+                pane: 'pane_AreaGunungSumbing_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(229,182,54,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_AreaGunungSumbing_1');
+        map.getPane('pane_AreaGunungSumbing_1').style.zIndex = 401;
+        map.getPane('pane_AreaGunungSumbing_1').style['mix-blend-mode'] = 'normal';
+        var layer_AreaGunungSumbing_1 = new L.geoJson(json_AreaGunungSumbing_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_AreaGunungSumbing_1',
+            layerName: 'layer_AreaGunungSumbing_1',
+            pane: 'pane_AreaGunungSumbing_1',
+            onEachFeature: pop_AreaGunungSumbing_1,
+            style: style_AreaGunungSumbing_1_0,
+        });
+        bounds_group.addLayer(layer_AreaGunungSumbing_1);
+        map.addLayer(layer_AreaGunungSumbing_1);
+        function pop_Kontur_2(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Id'] !== null ? autolinker.link(String(feature.properties['Id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Contour'] !== null ? autolinker.link(String(feature.properties['Contour']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Leng'] !== null ? autolinker.link(String(feature.properties['Shape_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Kontur_Ind'] !== null ? autolinker.link(String(feature.properties['Kontur_Ind']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Indeks</th>\
+                        <td>' + (feature.properties['Indeks'] !== null ? autolinker.link(String(feature.properties['Indeks']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Kontur_2_0(feature) {
+            switch(String(feature.properties['Kontur_Ind'])) {
+                case '0':
+                    return {
+                pane: 'pane_Kontur_2',
+                opacity: 1,
+                color: 'rgba(225,135,52,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case '1':
+                    return {
+                pane: 'pane_Kontur_2',
+                opacity: 1,
+                color: 'rgba(235,110,39,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_Kontur_2');
+        map.getPane('pane_Kontur_2').style.zIndex = 402;
+        map.getPane('pane_Kontur_2').style['mix-blend-mode'] = 'normal';
+        var layer_Kontur_2 = new L.geoJson(json_Kontur_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Kontur_2',
+            layerName: 'layer_Kontur_2',
+            pane: 'pane_Kontur_2',
+            onEachFeature: pop_Kontur_2,
+            style: style_Kontur_2_0,
+        });
+        bounds_group.addLayer(layer_Kontur_2);
+        map.addLayer(layer_Kontur_2);
+        function pop_JalurPendakian_3(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['FID_1'] !== null ? autolinker.link(String(feature.properties['FID_1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Jalur</th>\
+                        <td>' + (feature.properties['Jalur'] !== null ? autolinker.link(String(feature.properties['Jalur']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_JalurPendakian_3_0() {
+            return {
+                pane: 'pane_JalurPendakian_3',
+                opacity: 1,
+                color: 'rgba(255,230,3,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'round',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        function style_JalurPendakian_3_1() {
+            return {
+                pane: 'pane_JalurPendakian_3',
+                opacity: 1,
+                color: 'rgba(255,230,3,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        function style_JalurPendakian_3_2() {
+            return {
+                pane: 'pane_JalurPendakian_3',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_JalurPendakian_3');
+        map.getPane('pane_JalurPendakian_3').style.zIndex = 403;
+        map.getPane('pane_JalurPendakian_3').style['mix-blend-mode'] = 'normal';
+        var layer_JalurPendakian_3 = new L.geoJson.multiStyle(json_JalurPendakian_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_JalurPendakian_3',
+            layerName: 'layer_JalurPendakian_3',
+            pane: 'pane_JalurPendakian_3',
+            onEachFeature: pop_JalurPendakian_3,
+            styles: [style_JalurPendakian_3_0,style_JalurPendakian_3_1,style_JalurPendakian_3_2,]
+        });
+        bounds_group.addLayer(layer_JalurPendakian_3);
+        map.addLayer(layer_JalurPendakian_3);
+        function pop_Basecamp_4(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">nama</th>\
+                        <td>' + (feature.properties['nama'] !== null ? autolinker.link(String(feature.properties['nama']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Basecamp_4_0() {
+            return {
+                pane: 'pane_Basecamp_4',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/Basecamp_4.svg',
+            iconSize: [26.599999999999998, 26.599999999999998]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Basecamp_4');
+        map.getPane('pane_Basecamp_4').style.zIndex = 404;
+        map.getPane('pane_Basecamp_4').style['mix-blend-mode'] = 'normal';
+        var layer_Basecamp_4 = new L.geoJson(json_Basecamp_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Basecamp_4',
+            layerName: 'layer_Basecamp_4',
+            pane: 'pane_Basecamp_4',
+            onEachFeature: pop_Basecamp_4,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_Basecamp_4_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Basecamp_4);
+        map.addLayer(layer_Basecamp_4);
+        function pop_posPendakian_5(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Keterangan</th>\
+                        <td>' + (feature.properties['Keterangan'] !== null ? autolinker.link(String(feature.properties['Keterangan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_posPendakian_5_0() {
+            return {
+                pane: 'pane_posPendakian_5',
+        rotationAngle: 0.0,
+        rotationOrigin: 'center center',
+        icon: L.icon({
+            iconUrl: 'markers/posPendakian_5.svg',
+            iconSize: [26.599999999999998, 26.599999999999998]
+        }),
+                interactive: true,
+            }
+        }
+        map.createPane('pane_posPendakian_5');
+        map.getPane('pane_posPendakian_5').style.zIndex = 405;
+        map.getPane('pane_posPendakian_5').style['mix-blend-mode'] = 'normal';
+        var layer_posPendakian_5 = new L.geoJson(json_posPendakian_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_posPendakian_5',
+            layerName: 'layer_posPendakian_5',
+            pane: 'pane_posPendakian_5',
+            onEachFeature: pop_posPendakian_5,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.marker(latlng, style_posPendakian_5_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_posPendakian_5);
+        map.addLayer(layer_posPendakian_5);
+        function pop_AliranSungai_6(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['arcid'] !== null ? autolinker.link(String(feature.properties['arcid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['grid_code'] !== null ? autolinker.link(String(feature.properties['grid_code']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['from_node'] !== null ? autolinker.link(String(feature.properties['from_node']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['to_node'] !== null ? autolinker.link(String(feature.properties['to_node']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Leng'] !== null ? autolinker.link(String(feature.properties['Shape_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_AliranSungai_6_0() {
+            return {
+                pane: 'pane_AliranSungai_6',
+                opacity: 1,
+                color: 'rgba(73,229,252,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_AliranSungai_6');
+        map.getPane('pane_AliranSungai_6').style.zIndex = 406;
+        map.getPane('pane_AliranSungai_6').style['mix-blend-mode'] = 'normal';
+        var layer_AliranSungai_6 = new L.geoJson(json_AliranSungai_6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_AliranSungai_6',
+            layerName: 'layer_AliranSungai_6',
+            pane: 'pane_AliranSungai_6',
+            onEachFeature: pop_AliranSungai_6,
+            style: style_AliranSungai_6_0,
+        });
+        bounds_group.addLayer(layer_AliranSungai_6);
+        map.addLayer(layer_AliranSungai_6);
+        function pop_Puncak_7(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">nama</th>\
+                        <td>' + (feature.properties['nama'] !== null ? autolinker.link(String(feature.properties['nama']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Puncak_7_0() {
+            return {
+                pane: 'pane_Puncak_7',
+                shape: 'triangle',
+                radius: 8.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(215,25,28,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Puncak_7');
+        map.getPane('pane_Puncak_7').style.zIndex = 407;
+        map.getPane('pane_Puncak_7').style['mix-blend-mode'] = 'normal';
+        var layer_Puncak_7 = new L.geoJson(json_Puncak_7, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Puncak_7',
+            layerName: 'layer_Puncak_7',
+            pane: 'pane_Puncak_7',
+            onEachFeature: pop_Puncak_7,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_Puncak_7_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Puncak_7);
+        map.addLayer(layer_Puncak_7);
+        var overlaysTree = [
+            {label: '<img src="legend/Puncak_7.png" /> Puncak', layer: layer_Puncak_7},
+            {label: '<img src="legend/AliranSungai_6.png" /> Aliran Sungai', layer: layer_AliranSungai_6},
+            {label: '<img src="legend/posPendakian_5.png" /> pos Pendakian', layer: layer_posPendakian_5},
+            {label: '<img src="legend/Basecamp_4.png" /> Basecamp', layer: layer_Basecamp_4},
+            {label: '<img src="legend/JalurPendakian_3.png" /> Jalur Pendakian', layer: layer_JalurPendakian_3},
+            {label: 'Kontur<br /><table><tr><td style="text-align: center;"><img src="legend/Kontur_2_IntervalKontur0.png" /></td><td>Interval Kontur</td></tr><tr><td style="text-align: center;"><img src="legend/Kontur_2_IndeksKontur1.png" /></td><td>Indeks Kontur</td></tr></table>', layer: layer_Kontur_2},
+            {label: '<img src="legend/AreaGunungSumbing_1.png" /> Area Gunung Sumbing', layer: layer_AreaGunungSumbing_1},
+            {label: "Google Satellite", layer: layer_GoogleSatellite_0, radioGroup: 'bm' },]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: false, 
+        });
+        lay.addTo(map);
+		document.addEventListener("DOMContentLoaded", function() {
+            // set new Layers List height which considers toggle icon
+            function newLayersListHeight() {
+                var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
+                if (layerScrollbarElement) {
+                    var layersListElement = document.querySelector('.leaflet-control-layers-list');
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
+                    var newHeight = parseFloat(originalHeight) - 50;
+                    layersListElement.style.height = newHeight + 'px';
+                }
+            }
+            var isLayersListExpanded = true;
+            var controlLayersElement = document.querySelector('.leaflet-control-layers');
+            var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            // toggle Collapsed/Expanded and apply new Layers List height
+            toggleLayerControl.addEventListener('click', function() {
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
+                isLayersListExpanded = !isLayersListExpanded;
+                newLayersListHeight()
+            });	
+			// apply new Layers List height if toggle layerstree
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            // Collapsed/Expanded at Start to apply new height
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            // Collapsed touch/small screen
+            var isSmallScreen = window.innerWidth < 650;
+            if (isSmallScreen) {
+                setTimeout(function() {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                    isLayersListExpanded = !isLayersListExpanded;
+                }, 500);
+            }  
+        });       
+        setBounds();
+        var i = 0;
+        layer_Kontur_2.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['Indeks'] !== null?String('<div style="color: #323232; font-size: 5pt; font-weight: bold; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['Indeks']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Kontur_2'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        var i = 0;
+        layer_posPendakian_5.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['Keterangan'] !== null?String('<div style="color: #323232; font-size: 5pt; font-weight: bold; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['Keterangan']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_posPendakian_5'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_Kontur_2,layer_posPendakian_5]);
+        map.on("zoomend", function(){
+            resetLabels([layer_Kontur_2,layer_posPendakian_5]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_Kontur_2,layer_posPendakian_5]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_Kontur_2,layer_posPendakian_5]);
+        });
+        </script>        
+        <script src="./custom_code/custom.js"></script>
+
+<script>
+// =========================================================
+// UI WebGIS Sumbing — menghubungkan panel ke layer qgis2web
+// =========================================================
+(function(){
+ const initialBounds=[[-7.42306149806908,109.98529173955978],[-7.304084027512806,110.16466965014942]];
+ const layers=[
+  {id:'area',name:'Area Gunung Sumbing',obj:layer_AreaGunungSumbing_1,color:'#e5b636'},
+  {id:'contour',name:'Kontur',obj:layer_Kontur_2,color:'#e18734'},
+  {id:'route',name:'Jalur Pendakian',obj:layer_JalurPendakian_3,color:'#e79a36'},
+  {id:'base',name:'Basecamp',obj:layer_Basecamp_4,color:'#2e7d52'},
+  {id:'pos',name:'Pos Pendakian',obj:layer_posPendakian_5,color:'#91a879'},
+  {id:'river',name:'Aliran Sungai',obj:layer_AliranSungai_6,color:'#4aa6d8'},
+  {id:'peak',name:'Puncak',obj:layer_Puncak_7,color:'#d7191c'}
+ ];
+ const $=id=>document.getElementById(id);
+ // Multi-basemap: tile requests memerlukan koneksi internet; data vektor tetap lokal.
+ const basemaps={
+  'Google Satellite':layer_GoogleSatellite_0,
+  'OpenStreetMap':L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),
+  'Esri Satellite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
+  'Esri Topographic':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
+  'CartoDB Light':L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'© OpenStreetMap © CARTO'})
+ };
+ let activeBase=basemaps['Google Satellite'];
+ function esc(v){return String(v===null||v===undefined?'—':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function popupFor(feature){const props=feature.properties||{};const keys=Object.keys(props);let title=props.nama||props.nama_||props.Jalur||props.Keterangan||props.Nama||'Detail fitur';let rows=keys.map(k=>'<tr><td>'+esc(k)+'</td><td>'+esc(props[k])+'</td></tr>').join('');return '<div class="featurePopup"><h3>'+esc(title)+'</h3><table>'+rows+'</table></div>';}
+ // Ganti popup tabel bawaan dengan label-nilai yang seragam, tanpa mengubah geometri/style.
+ layers.forEach(item=>item.obj.eachLayer(l=>{if(l.feature){l.unbindPopup();l.bindPopup(popupFor(l.feature),{maxWidth:300,maxHeight:360});}}));
+ // Layer panel
+ const lc=$('layerControls');
+ layers.forEach(item=>{const row=document.createElement('div');row.className='layerRow';row.innerHTML='<input type="checkbox" id="toggle_'+item.id+'" checked><label for="toggle_'+item.id+'"><i class="layerSwatch" style="background:'+item.color+'"></i>'+item.name+'</label>';
+  lc.appendChild(row);const cb=row.querySelector('input');cb.addEventListener('change',()=>{if(cb.checked){if(!map.hasLayer(item.obj))map.addLayer(item.obj);}else if(map.hasLayer(item.obj))map.removeLayer(item.obj);});});
+ $('areaOpacity').addEventListener('input',e=>{const v=Number(e.target.value);$('opacityValue').textContent=v+'%';layer_AreaGunungSumbing_1.setStyle({fillOpacity:v/100});});
+ const bc=$('baseControls');Object.keys(basemaps).forEach((name,i)=>{const row=document.createElement('div');row.className='layerRow';row.innerHTML='<input type="radio" name="basemap" id="bm_'+i+'" '+(i===0?'checked':'')+'><label for="bm_'+i+'">'+name+'</label>';bc.appendChild(row);row.querySelector('input').addEventListener('change',()=>{if(map.hasLayer(activeBase))map.removeLayer(activeBase);activeBase=basemaps[name];activeBase.addTo(map);activeBase.bringToBack();});});
+ // Tabs and drawer
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabPanel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.tab));}));
+ $('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('closed'));
+ $('resetView').addEventListener('click',()=>map.fitBounds(initialBounds));$('helpBtn').addEventListener('click',()=>$('navHelp').classList.toggle('show'));
+ // Daftar fitur dapat diklik untuk zoom ke geometri asli.
+ function addFeatureList(layer,container,icon,labelFn){const target=$(container);layer.eachLayer(l=>{if(!l.feature)return;const label=labelFn(l.feature.properties||{});const b=document.createElement('button');b.className='featureItem';b.innerHTML='<span class="featureIcon">'+icon+'</span><span>'+esc(label)+'<small>Klik untuk fokus peta</small></span>';b.addEventListener('click',()=>{if(!map.hasLayer(layer)){map.addLayer(layer);const check=$('toggle_'+(layer===layer_Basecamp_4?'base':layer===layer_Puncak_7?'peak':'route'));if(check)check.checked=true;}const bounds=l.getBounds?l.getBounds():L.latLngBounds([l.getLatLng()]);if(bounds.isValid())map.fitBounds(bounds.pad(1.4),{maxZoom:15});if(l.openPopup)l.openPopup();if(window.innerWidth<768)$('sidebar').classList.add('closed');});target.appendChild(b);});}
+ addFeatureList(layer_Basecamp_4,'baseList','⌂',p=>p.nama||'Basecamp');
+ addFeatureList(layer_Puncak_7,'peakList','▲',p=>p.nama||'Puncak');
+ addFeatureList(layer_JalurPendakian_3,'routeList','↗',p=>p.Jalur||'Jalur pendakian');
+ $('statBase').textContent=layer_Basecamp_4.getLayers().length;$('statPos').textContent=layer_posPendakian_5.getLayers().length;$('statPeak').textContent=layer_Puncak_7.getLayers().length;$('statRoute').textContent=layer_JalurPendakian_3.getLayers().length;
+ // Koordinat kursor ditampilkan sebagai lat/lon peta web (CRS84), bukan UTM.
+ map.on('mousemove',e=>{$('coord').textContent='Koordinat peta: '+e.latlng.lat.toFixed(5)+'°, '+e.latlng.lng.toFixed(5)+'°';});
+ map.on('mouseout',()=>$('coord').textContent='Koordinat: arahkan kursor ke peta');
+ if(window.innerWidth<768)$('sidebar').classList.add('closed');
+ setTimeout(()=>map.invalidateSize(),250);
+})();
+</script>
+
+    </body>
+</html>
